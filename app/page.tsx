@@ -29,7 +29,7 @@ export default function HomePage() {
           <ProjectList />
         </Sub>
 
-        <Sub id="activity" title="Activities" intro="Student club and faculty projects from academic year 2569. Click any activity to see photos and details.">
+        <Sub id="activity" title="Activities" intro="Student club and faculty projects. Pick a year, swipe or use the arrows, and click any activity for photos and details.">
           <ActivityTimeline />
         </Sub>
 

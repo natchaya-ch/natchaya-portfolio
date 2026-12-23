@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activities, roleLabel, type Activity, type ActivityRole } from "@/lib/data";
-import { formatRange, monthKey } from "@/lib/format";
+import { formatRange } from "@/lib/format";
 
 type Filter = "all" | ActivityRole;
 
@@ -31,6 +31,14 @@ const badge: Record<ActivityRole, string> = {
   participant: "border border-[var(--line)] text-[var(--muted)]",
 };
 
+/** Clear wording for the link, based on where it goes. */
+function linkLabel(url: string) {
+  if (url.endsWith(".pdf")) return "Faculty newsletter";
+  if (url.includes("informatics.buu.ac.th")) return "Faculty news";
+  if (url.includes("eastpark.buu.ac.th")) return "EaST Park news";
+  return "University news";
+}
+
 function initials(title: string) {
   return title.replace(/[^A-Za-z0-9#\s]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 }
@@ -52,34 +60,51 @@ function Cover({ a, className }: { a: Activity; className: string }) {
   );
 }
 
-export default function ActivityTimeline() {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [newest, setNewest] = useState(true);
-  const [open, setOpen] = useState<number | null>(null);
+const shortMonth = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const yearOf = (iso: string) => iso.slice(0, 4);
 
+export default function ActivityTimeline() {
+  const years = useMemo(() => [...new Set(activities.map((a) => yearOf(a.date)))].sort().reverse(), []);
+  const [year, setYear] = useState(years[0]);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState<number | null>(null);
+  const track = useRef<HTMLOListElement>(null);
+
+  // left to right = oldest to newest, like reading a calendar
   const list = useMemo(
     () => activities
-      .filter((a) => filter === "all" || a.role === filter)
-      .sort((a, b) => (newest ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date))),
-    [filter, newest],
+      .filter((a) => yearOf(a.date) === year && (filter === "all" || a.role === filter))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    [year, filter],
   );
 
-  const groups = useMemo(() => {
-    const out: { month: string; items: { a: Activity; i: number }[] }[] = [];
-    list.forEach((a, i) => {
-      const m = monthKey(a.date);
-      if (out.at(-1)?.month !== m) out.push({ month: m, items: [] });
-      out.at(-1)!.items.push({ a, i });
-    });
-    return out;
-  }, [list]);
+  // start each year at its first item
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); }, [year, filter]);
 
-  const count = (f: Filter) => (f === "all" ? activities.length : activities.filter((a) => a.role === f).length);
-  let side = 0; // alternates left/right across the whole list
+  const inYear = activities.filter((a) => yearOf(a.date) === year);
+  const count = (f: Filter) => (f === "all" ? inYear.length : inYear.filter((a) => a.role === f).length);
+
+  const scrollBy = (dir: number) => {
+    const el = track.current;
+    if (!el) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * Math.max(280, el.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
     <div>
-      <div className="sticky top-16 z-30 -mx-4 mb-12 flex flex-wrap items-center gap-2 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--background)_92%,transparent)] px-4 py-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+      {/* year picker */}
+      <div role="tablist" aria-label="Year" className="mb-4 flex flex-wrap gap-2">
+        {years.map((y) => (
+          <button key={y} type="button" role="tab" aria-selected={year === y} onClick={() => setYear(y)}
+            className={`h-12 rounded-full px-6 font-display text-xl font-bold transition-colors ${year === y ? "bg-[var(--purple)] text-white" : "border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--purple)] hover:text-[var(--purple)]"}`}>
+            {y}
+            <span className="ml-2 text-sm font-semibold opacity-70">{activities.filter((a) => yearOf(a.date) === y).length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mb-8 flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
@@ -88,61 +113,68 @@ export default function ActivityTimeline() {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setNewest((v) => !v)} className="ml-auto inline-flex h-10 items-center rounded-full px-4 text-sm text-[var(--muted)] hover:text-[var(--purple)]">
-          {newest ? "Newest first ↓" : "Oldest first ↑"}
-        </button>
+        <div className="ml-auto flex gap-2">
+          <button type="button" onClick={() => scrollBy(-1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--purple)]" aria-label="Scroll timeline back">←</button>
+          <button type="button" onClick={() => scrollBy(1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--purple)]" aria-label="Scroll timeline forward">→</button>
+        </div>
       </div>
 
-      <div className="relative">
-        {/* the axis: thick, coloured, and it runs the whole length */}
-        <span className="absolute bottom-0 left-4 top-0 w-1 -translate-x-1/2 rounded-full bg-gradient-to-b from-[var(--purple)] via-[var(--purple)] to-[var(--green)] md:left-1/2" aria-hidden="true" />
+      {list.length === 0 ? (
+        <p className="rounded-3xl border border-dashed border-[var(--line)] p-8 text-center text-[var(--muted)]">No activities with this role in {year}.</p>
+      ) : (
+        <ol ref={track} tabIndex={0} aria-label={`Activities in ${year}, oldest to newest`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") { e.preventDefault(); scrollBy(1); }
+            if (e.key === "ArrowLeft") { e.preventDefault(); scrollBy(-1); }
+          }}
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-6 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[var(--purple)] sm:-mx-8 sm:scroll-px-8 sm:px-8">
+          {list.map((a, i) => {
+            const m = Number(a.date.slice(5, 7)) - 1;
+            const newMonth = i === 0 || list[i - 1].date.slice(0, 7) !== a.date.slice(0, 7);
+            return (
+              <li key={a.title + a.date} className="flex w-[272px] shrink-0 snap-start flex-col sm:w-[304px]">
+                {/* month label sits above the axis where a new month starts */}
+                <div className="h-10">
+                  {newMonth && <span className="inline-flex h-8 items-center rounded-full bg-[var(--foreground)] px-4 font-display text-sm font-bold text-[var(--background)]">{shortMonth[m]} {year}</span>}
+                </div>
+                {/* the axis: a thick line running through every item, with a node */}
+                <div className="relative flex h-8 items-center" aria-hidden="true">
+                  <span className={`absolute left-0 right-0 h-1 bg-[var(--purple)] ${i === 0 ? "rounded-l-full" : ""} ${i === list.length - 1 ? "rounded-r-full" : ""}`} />
+                  <span className={`relative ml-8 size-5 rounded-full border-4 ring-4 ring-[var(--background)] ${a.role === "participant" ? dot.participant : `border-[var(--background)] ${dot[a.role]}`}`} />
+                </div>
+                {/* stem from the node down to the card */}
+                <span className="ml-[41px] h-6 w-0.5 bg-[var(--foreground)]" aria-hidden="true" />
 
-        {groups.map((g) => (
-          <section key={g.month} aria-label={g.month} className="relative pb-8">
-            <h3 className="relative z-10 mb-8 flex md:justify-center">
-              <span className="ml-0 inline-flex h-10 items-center rounded-full bg-[var(--foreground)] px-4 font-display text-base font-bold text-[var(--background)] md:ml-0">{g.month}</span>
-            </h3>
-            <ol className="flex flex-col gap-8">
-              {g.items.map(({ a, i }) => {
-                const right = side++ % 2 === 1;
-                return (
-                  <li key={a.title + a.date} className="relative grid grid-cols-[32px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)]">
-                    {/* node on the axis + connector to the card */}
-                    <span className={`absolute left-4 top-1/2 z-10 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 ring-4 ring-[var(--background)] md:left-1/2 ${a.role === "participant" ? dot.participant : `border-[var(--background)] ${dot[a.role]}`}`} aria-hidden="true" />
-                    <span className={`absolute top-1/2 hidden h-0.5 w-8 bg-[var(--foreground)] md:block ${right ? "left-1/2" : "right-1/2"}`} aria-hidden="true" />
-                    <span className="absolute left-4 top-1/2 h-0.5 w-4 bg-[var(--foreground)] md:hidden" aria-hidden="true" />
-
-                    <div className={`group relative col-start-2 flex items-center gap-4 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-4 text-left shadow-[0_1px_0_var(--line)] transition-all hover:-translate-y-0.5 hover:border-[var(--purple)] hover:shadow-[0_16px_40px_-24px_var(--purple)] has-[button:focus-visible]:border-[var(--purple)] ${right ? "md:col-start-3 md:flex-row-reverse md:text-right" : "md:col-start-1"}`}>
-                      <Cover a={a} className="size-20 rounded-2xl text-xl sm:size-24 sm:rounded-3xl sm:text-2xl" />
-                      <div className="min-w-0 flex-1">
-                        <p className={`flex flex-wrap items-center gap-2 text-sm text-[var(--muted)] ${right ? "md:justify-end" : ""}`}>
-                          <span>{formatRange(a.date, a.end)}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge[a.role]}`}>{roleLabel[a.role]}</span>
-                          {a.link && (
-                            // sits above the card's click area, so it opens the news post directly
-                            <a href={a.link} target="_blank" rel="noopener noreferrer"
-                              className="relative z-10 inline-flex items-center gap-1 rounded-full border border-[var(--purple)] px-2 py-0.5 text-xs font-semibold text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white">
-                              News ↗<span className="sr-only"> (opens the news post for {a.title})</span>
-                            </a>
-                          )}
-                        </p>
-                        <h4 className="mt-1 font-display text-lg font-bold leading-snug">
-                          {/* the whole card is clickable through this button's ::after */}
-                          <button type="button" onClick={() => setOpen(i)} aria-haspopup="dialog"
-                            className="text-inherit [text-align:inherit] after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none">
-                            {a.title}
-                          </button>
-                        </h4>
-                        <span className="mt-1 block text-sm font-semibold text-[var(--purple)] group-hover:underline" aria-hidden="true">View details →</span>
-                      </div>
+                <div className="group relative mr-4 flex flex-1 flex-col gap-4 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--purple)] hover:shadow-[0_16px_40px_-24px_var(--purple)] has-[button:focus-visible]:border-[var(--purple)]">
+                  <Cover a={a} className="aspect-[16/10] w-full rounded-2xl text-3xl" />
+                  <div className="flex flex-1 flex-col">
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+                      <span>{formatRange(a.date, a.end)}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge[a.role]}`}>{roleLabel[a.role]}</span>
+                    </p>
+                    <h4 className="mt-2 font-display text-lg font-bold leading-snug">
+                      {/* the whole card opens the details through this button's ::after */}
+                      <button type="button" onClick={() => setOpen(i)} aria-haspopup="dialog"
+                        className="text-inherit [text-align:inherit] after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none">
+                        {a.title}
+                      </button>
+                    </h4>
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                      <span className="text-sm font-semibold text-[var(--purple)] group-hover:underline" aria-hidden="true">View details →</span>
+                      {a.link && (
+                        <a href={a.link} target="_blank" rel="noopener noreferrer"
+                          className="relative z-10 ml-auto inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--purple)] px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85">
+                          {linkLabel(a.link)} ↗<span className="sr-only"> (opens in a new tab, about {a.title})</span>
+                        </a>
+                      )}
                     </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ))}
-      </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
       <ActivityDialog list={list} index={open} onChange={setOpen} />
     </div>
@@ -231,7 +263,7 @@ function ActivityDialog({ list, index, onChange }: { list: Activity[]; index: nu
 
             {a.link && (
               <a href={a.link} target="_blank" rel="noopener noreferrer" className="btn mt-6 inline-flex">
-                Read more about this activity ↗
+                {linkLabel(a.link)} ↗
               </a>
             )}
 
