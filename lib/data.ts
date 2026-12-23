@@ -115,4 +115,4 @@ export const resume = {
   ],
 };
 
-export const email = "your.email@example.com";
+export const email = "natchaya.chokchai@gmail.com";
