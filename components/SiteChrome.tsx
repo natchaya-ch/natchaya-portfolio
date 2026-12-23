@@ -19,7 +19,7 @@ export default function SiteChrome() {
       setProgress(max > 0 ? (h.scrollTop / max) * 100 : 0);
       const line = innerHeight * 0.35;
       let current = "";
-      sections.forEach((s) => {
+      sections.filter((s) => !s.href).forEach((s) => {
         const el = document.getElementById(s.id);
         if (el && el.getBoundingClientRect().top <= line) current = s.id;
       });
@@ -31,6 +31,8 @@ export default function SiteChrome() {
   }, []);
 
   const go = (id: string) => {
+    const page = sections.find((x) => x.id === id && x.href);
+    if (page) { location.href = page.href; return; }
     document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     history.replaceState(null, "", `#${id}`);
   };
@@ -60,7 +62,7 @@ export default function SiteChrome() {
             className="font-display text-lg font-bold tracking-tight">NATCHAYA<span className="text-[var(--purple)]">.</span></a>
           <nav aria-label="Sections" className="flex items-center gap-1">
             {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); go(s.id); }}
+              <a key={s.id} href={s.href || `#${s.id}`} onClick={(e) => { if (s.href) return; e.preventDefault(); go(s.id); }}
                 aria-current={active === s.id ? "true" : undefined}
                 className={`flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${active === s.id ? "bg-[var(--foreground)] text-[var(--background)]" : "text-[var(--muted)] hover:text-[var(--purple)]"}`}>
                 {s.label}

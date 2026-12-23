@@ -1,11 +1,11 @@
 import ActivityTimeline from "@/components/ActivityTimeline";
 import CopyEmail from "@/components/CopyEmail";
-import PrintButton from "@/components/PrintButton";
+import Link from "next/link";
 import ProfileCard from "@/components/ProfileCard";
 import ProjectList from "@/components/ProjectList";
 import Reveal from "@/components/Reveal";
 import SiteChrome from "@/components/SiteChrome";
-import { awards, certificates, email, projects, resume } from "@/lib/data";
+import { email, projects, resume } from "@/lib/data";
 
 export default function HomePage() {
   return (
@@ -33,67 +33,16 @@ export default function HomePage() {
           <ActivityTimeline />
         </Sub>
 
-        {/* ============ RESUME ============ */}
-        <Part id="resume" eyebrow="02" title="Resume" intro={resume.summary} action={
-          <div className="no-print flex flex-wrap gap-2">
-            {resume.resumePdf && <a href={resume.resumePdf} className="btn btn-primary" target="_blank" rel="noopener">Download PDF</a>}
-            <PrintButton className={resume.resumePdf ? "btn" : "btn btn-primary"} />
-          </div>
-        } />
-
-        <Reveal className="grid gap-4 pb-16 md:grid-cols-2">
-          <Card title="Education">
-            {resume.education.map((e) => (
-              <div key={e.school}><p className="font-semibold">{e.school}</p><p className="text-sm text-[var(--muted)]">{e.degree}</p><p className="mt-1 text-sm text-[var(--muted)]">{e.period}</p></div>
-            ))}
-          </Card>
-          <Card title="Skills">
-            {resume.skills.map((s) => (
-              <div key={s.group}>
-                <p className="mb-2 text-sm font-semibold">{s.group}</p>
-                <div className="flex flex-wrap gap-2">{s.items.map((i) => <span key={i} className="rounded-full border border-[var(--line)] px-2 py-1 text-sm">{i}</span>)}</div>
-              </div>
-            ))}
-          </Card>
-          <Card title="Leadership" wide>
-            <ul className="flex flex-col gap-2">{resume.leadership.map((l) => <li key={l} className="flex gap-2"><span className="text-[var(--green)]" aria-hidden="true">●</span>{l}</li>)}</ul>
-          </Card>
-        </Reveal>
-
-        <Sub id="awards" title="Awards" intro="Honours I have received. Open a row for details.">
-          <Reveal className="border-t border-[var(--foreground)]">
-            {awards.map((a) => (
-              <details key={a.title} className="border-b border-[var(--line)]">
-                <summary className="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-4 px-2 py-6">
-                  <span>
-                    <span className="block font-display text-[clamp(20px,2.4vw,28px)] font-bold">{a.title}</span>
-                    <span className="text-sm text-[var(--muted)]">{[a.titleTh, a.org, a.year].filter(Boolean).join(" · ")}</span>
-                  </span>
-                  <span className="plus text-2xl text-[var(--green)] transition-transform" aria-hidden="true">+</span>
-                </summary>
-                <div className="px-2 pb-6 text-[var(--muted)]">
-                  <p>{a.detail}</p>
-                  {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-semibold text-[var(--purple)] hover:underline">Read the announcement ↗</a>}
-                </div>
-              </details>
-            ))}
+        <section className="scroll-mt-20 border-t-2 border-[var(--foreground)] py-16">
+          <Reveal className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-display text-sm font-bold text-[var(--purple)]">02</p>
+              <h2 className="mt-2 font-display text-[clamp(48px,8vw,104px)] font-bold leading-[0.95] tracking-tight">Resume</h2>
+              <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{resume.summary}</p>
+            </div>
+            <Link href="/resume" className="btn btn-primary">View full resume →</Link>
           </Reveal>
-        </Sub>
-
-        <Sub id="certificates" title="Certificates" intro="Professional qualifications, earned and in progress.">
-          <Reveal className="grid gap-4 md:grid-cols-2">
-            {certificates.map((c) => (
-              <article key={c.title} className="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <h4 className="font-display text-2xl font-bold">{c.title}</h4>
-                  <span className={c.status === "planned" ? "rounded-full border border-dashed border-[var(--purple)] px-2 py-1 text-xs font-semibold text-[var(--purple)]" : "tag"}>{c.status === "planned" ? "In progress" : "Earned"}</span>
-                </div>
-                <p className="mt-2 text-sm text-[var(--muted)]">{[c.issuer, c.date].filter(Boolean).join(" · ")}</p>
-                <p className="mt-4 text-[var(--muted)]">{c.detail}</p>
-              </article>
-            ))}
-          </Reveal>
-        </Sub>
+        </section>
 
         <section id="contact" className="scroll-mt-20 py-16">
           <Reveal className="rounded-3xl bg-[var(--foreground)] p-8 text-[var(--background)] sm:p-12">
@@ -134,15 +83,6 @@ function Sub({ id, title, intro, children }: { id: string; title: string; intro:
         <h3 className="font-display text-[clamp(28px,3.6vw,40px)] font-bold">{title}</h3>
         <p className="mt-2 leading-7 text-[var(--muted)]">{intro}</p>
       </Reveal>
-      {children}
-    </section>
-  );
-}
-
-function Card({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
-  return (
-    <section className={`flex flex-col gap-4 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6 ${wide ? "md:col-span-2" : ""}`}>
-      <h3 className="font-display text-xl font-bold">{title}</h3>
       {children}
     </section>
   );

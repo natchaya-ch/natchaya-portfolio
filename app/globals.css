@@ -173,6 +173,8 @@ details[open] .plus { transform: rotate(45deg); }
   .reveal.pre { opacity: 1; transform: none; }
 }
 
+@page { size: A4; margin: 12mm; }
+
 @media print {
   nav, .no-print, [role="status"] { display: none !important; }
   body { background: #fff; color: #111; }

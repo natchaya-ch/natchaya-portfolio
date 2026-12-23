@@ -1,7 +1,7 @@
 /** Top menu: the page has two main parts. */
 export const sections = [
-  { id: "experience", label: "Experience", key: "E" },
-  { id: "resume", label: "Resume", key: "R" },
+  { id: "experience", label: "Experience", key: "E", href: "" },
+  { id: "resume", label: "Resume", key: "R", href: "/resume" },
 ] as const;
 
 /** Sub-sections you can jump to with a key (shown in the shortcuts panel). */
