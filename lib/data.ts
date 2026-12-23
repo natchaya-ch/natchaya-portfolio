@@ -24,6 +24,7 @@ export const projects: Project[] = [
  * date: YYYY-MM-DD (start date); end is optional.
  * images: optional photo paths under public/. The first one is the cover;
  *   all of them show in the gallery when the activity is opened.
+ * link: optional URL of a news post about the activity.
  * ------------------------------------------------------------------ */
 export type ActivityRole = "lead" | "staff" | "participant";
 
@@ -38,13 +39,15 @@ export type Activity = {
   /** Optional photos, e.g. ["/images/activities/ossd14-1.jpg", "/images/activities/ossd14-2.jpg"]
    *  (put the files in public/images/activities). */
   images?: string[];
+  /** Optional link to a news post about the activity (shown as "Read more"). */
+  link?: string;
 };
 
 export const activities: Activity[] = [
-  { title: "IF Smo Team Reboot & Upgrade", titleTh: "โครงการ IF Smo Team Reboot & Upgrade", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-01-08" },
+  { title: "IF Smo Team Reboot & Upgrade", titleTh: "โครงการ IF Smo Team Reboot & Upgrade", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-01-08", link: "https://www.informatics.buu.ac.th/2020/?p=15017" },
   { title: "Upskill: Becoming a Peer Counselor", titleTh: "โครงการ Upskill เติมทักษะการเป็น Peer Counselor", place: "Faculty of Informatics", role: "staff", detail: "Helped set up the venue and took part in the training.", date: "2026-02-19" },
   { title: "Informatics on Road Show, BUU Open House 69", titleTh: "โครงการ Informatics on Road Show BUU Open House 69", place: "Thamrong Buasri Auditorium, Burapha University", role: "staff", detail: "Created and delivered the presentation introducing the Faculty of Informatics.", date: "2025-11-21" },
-  { title: "Informatics Pre BUU 2025", titleTh: "โครงการ Informatics Pre BUU 2025", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2025-11-16" },
+  { title: "Informatics Pre BUU 2025", titleTh: "โครงการ Informatics Pre BUU 2025", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2025-11-16", link: "https://www.informatics.buu.ac.th/2020/?p=14393" },
   { title: "Final Exam Prep, Semester 1/68", titleTh: "โครงการเตรียมความพร้อมก่อนสอบปลายภาคเรียนที่ 1-68", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2025-10-27", end: "2025-10-31" },
   { title: "Midterm Exam Prep, Semester 2/68", titleTh: "โครงการเตรียมความพร้อมก่อนสอบกลางภาคเรียนที่ 2-68", place: "Faculty of Informatics", role: "staff", detail: "Handled food purchasing and supplies on schedule, and created media and publicity for the student club's channels.", date: "2026-01-19", end: "2026-01-23" },
   { title: "Final Exam Prep, Semester 2/68", titleTh: "โครงการเตรียมความพร้อมก่อนสอบปลายภาคเรียนที่ 2-68", place: "Faculty of Informatics", role: "staff", detail: "Handled food purchasing and supplies on schedule, and created media and publicity for the student club's channels.", date: "2026-03-23", end: "2026-03-27" },
@@ -55,17 +58,17 @@ export const activities: Activity[] = [
   { title: "BUU Games 2025", titleTh: "โครงการ BUU Games 2025", place: "Burapha University", role: "participant", detail: "Competed in chairball and supported the faculty's athletes.", date: "2026-02-09", end: "2026-03-08" },
   { title: "Burapha University Commencement, Class of 2567", titleTh: "งานพระราชทานปริญญาบัตรแก่บัณฑิตมหาวิทยาลัยบูรพา ประจำปีการศึกษา 2567", place: "Thamrong Buasri Auditorium, Burapha University", role: "staff", detail: "Represented the faculty on the royal reception line committee.", date: "2026-01-16" },
   { title: "Learning from Software Engineering Experts", titleTh: "โครงการเรียนรู้จากผู้มีความเชี่ยวชาญในสาขาวิศวกรรมซอฟต์แวร์", place: "Faculty of Informatics", role: "staff", detail: "Teaching assistant for the Scrum session, and handled supplies and venue setup.", date: "2025-12-11" },
-  { title: "Informatics on Road Show", titleTh: "โครงการ Informatics on Road Show", place: "Taksin Rayong School", role: "staff", detail: "Represented and promoted the Faculty of Informatics to high school students.", date: "2026-02-05" },
-  { title: "IF Game (Faculty Sports Day) #2", titleTh: "โครงการกีฬา (IF Game) ครั้งที่ 2", place: "Faculty of Informatics", role: "lead", detail: "Project lead, from planning through to wrap-up.", date: "2026-03-17" },
+  { title: "Informatics on Road Show", titleTh: "โครงการ Informatics on Road Show", place: "Taksin Rayong School", role: "staff", detail: "Represented and promoted the Faculty of Informatics to high school students.", date: "2026-02-05", link: "https://www.informatics.buu.ac.th/2020/?p=15110" },
+  { title: "IF Game (Faculty Sports Day) #2", titleTh: "โครงการกีฬา (IF Game) ครั้งที่ 2", place: "Faculty of Informatics", role: "lead", detail: "Project lead, from planning through to wrap-up.", date: "2026-03-17", link: "https://www.informatics.buu.ac.th/2020/?p=15328" },
   { title: "Graduation Congratulations Event", titleTh: "โครงการแสดงความยินดีบัณฑิตและมหาบัณฑิต", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-01-10" },
-  { title: "IF COOP Day 2026", titleTh: "กิจกรรมแลกเปลี่ยนเรียนรู้และนิทรรศการแสดงผลสหกิจศึกษาและผลงานโครงการนิสิต (IF COOP Day 2026)", place: "Faculty of Informatics", role: "participant", detail: "Attended the co-op and student project exhibition.", date: "2026-04-10" },
+  { title: "IF COOP Day 2026", titleTh: "กิจกรรมแลกเปลี่ยนเรียนรู้และนิทรรศการแสดงผลสหกิจศึกษาและผลงานโครงการนิสิต (IF COOP Day 2026)", place: "Faculty of Informatics", role: "participant", detail: "Attended the co-op and student project exhibition.", date: "2026-04-10", link: "https://www.informatics.buu.ac.th/2020/?p=15374" },
   { title: "BarCamp #4", titleTh: "งาน BarCamp ครั้งที่ 4", place: "Faculty of Informatics", role: "staff", detail: "Staff for media, venue setup and registration.", date: "2026-03-07" },
   { title: "BYENIOR SE#12", titleTh: "โครงการ BYENIOR SE#12", place: "Krua Marine, Bang Phra, Chonburi", role: "lead", detail: "Project lead, from planning through to wrap-up.", date: "2026-03-19" },
-  { title: "OSSD#14 Software Development Camp", titleTh: "โครงการค่ายพัฒนาซอฟต์แวร์ OSSD#14", place: "Faculty of Informatics", role: "lead", detail: "Project lead, from planning through to wrap-up.", date: "2026-04-10" },
-  { title: "Startup Thailand League 2026, Eastpark", titleTh: "โครงการ Startup Thailand League 2026-Eastpark", place: "Eastern Science Park (EASTPARK), Burapha University", role: "participant", detail: "Participant.", date: "2026-02-14" },
-  { title: "NSC (National Software Contest)", titleTh: "โครงการ NSC (National Software Contest)", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-05-29" },
+  { title: "OSSD#14 Software Development Camp", titleTh: "โครงการค่ายพัฒนาซอฟต์แวร์ OSSD#14", place: "Faculty of Informatics", role: "lead", detail: "Project lead, from planning through to wrap-up.", date: "2026-04-10", link: "https://www.informatics.buu.ac.th/2020/?p=15371" },
+  { title: "Startup Thailand League 2026, Eastpark", titleTh: "โครงการ Startup Thailand League 2026-Eastpark", place: "Eastern Science Park (EASTPARK), Burapha University", role: "participant", detail: "Participant.", date: "2026-02-14", link: "https://eastpark.buu.ac.th/stl-2026/" },
+  { title: "NSC (National Software Contest)", titleTh: "โครงการ NSC (National Software Contest)", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-05-29", link: "https://www.informatics.buu.ac.th/?p=16211" },
   { title: "Songkran Water Blessing Ceremony 2569", titleTh: "โครงการรดน้ำดำหัวเนื่องในเทศกาลสงกรานต์ คณะวิทยาการสารสนเทศ ประจำปี 2569", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-04-10" },
-  { title: "Happy Workplace Excellence Awards 2026", titleTh: "โครงการ Happy Workplace Excellence Awards 2026", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-04-10" },
+  { title: "Happy Workplace Excellence Awards 2026", titleTh: "โครงการ Happy Workplace Excellence Awards 2026", place: "Faculty of Informatics", role: "participant", detail: "Participant.", date: "2026-04-10", link: "https://www.informatics.buu.ac.th/2020/?p=15377" },
 ];
 
 export const roleLabel: Record<ActivityRole, string> = {
@@ -79,7 +82,7 @@ export const roleLabel: Record<ActivityRole, string> = {
  * Fill in year, organiser and detail when ready.
  * ------------------------------------------------------------------ */
 export const awards = [
-  { year: "", title: "Outstanding Student Award", titleTh: "นักศึกษาดีเด่น", org: "", detail: "Details to be added: awarding body, year and what it recognised." },
+  { year: "2026", title: "Outstanding Student Award (Undergraduate)", titleTh: "รางวัลนิสิตดีเด่น คณะวิทยาการสารสนเทศ ระดับปริญญาตรี ประจำปี พ.ศ. 2569", org: "Faculty of Informatics, Burapha University", detail: "Named the faculty's outstanding undergraduate student of 2026.", link: "https://www.informatics.buu.ac.th/2020/?p=15690" },
 ];
 
 /* ------------------------------------------------------------------

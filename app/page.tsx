@@ -78,7 +78,10 @@ export default function HomePage() {
                   </span>
                   <span className="plus text-2xl text-[var(--green)] transition-transform" aria-hidden="true">+</span>
                 </summary>
-                <p className="px-2 pb-6 text-[var(--muted)]">{a.detail}</p>
+                <div className="px-2 pb-6 text-[var(--muted)]">
+                  <p>{a.detail}</p>
+                  {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-semibold text-[var(--purple)] hover:underline">Read the announcement ↗</a>}
+                </div>
               </details>
             ))}
           </Reveal>

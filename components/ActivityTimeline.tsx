@@ -217,6 +217,12 @@ function ActivityDialog({ list, index, onChange }: { list: Activity[]; index: nu
               <dd className="leading-7">{a.place}</dd>
             </dl>
 
+            {a.link && (
+              <a href={a.link} target="_blank" rel="noopener noreferrer" className="btn mt-6 inline-flex">
+                Read more about this activity ↗
+              </a>
+            )}
+
             <div className="mt-8 flex items-center justify-between gap-4 border-t border-[var(--line)] pt-4">
               <button type="button" onClick={() => step(-1)} className="btn">← Previous</button>
               <span className="text-sm text-[var(--muted)]">{(index ?? 0) + 1} / {list.length}</span>
