@@ -34,6 +34,7 @@ const badge: Record<ActivityRole, string> = {
 /** Clear wording for the link, based on where it goes. */
 function linkLabel(url: string) {
   if (url.includes("facebook.com")) return "Facebook post";
+  if (url.includes("eventpop.me")) return "Event page";
   if (url.endsWith(".pdf")) return "Faculty newsletter";
   if (url.includes("informatics.buu.ac.th")) return "Faculty news";
   if (url.includes("eastpark.buu.ac.th")) return "EaST Park news";
