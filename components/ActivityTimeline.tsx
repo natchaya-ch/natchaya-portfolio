@@ -4,14 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { activities, roleLabel, type Activity, type ActivityRole } from "@/lib/data";
 import { formatRange } from "@/lib/format";
 
-type Filter = "all" | ActivityRole;
-
-const filters: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "lead", label: "Project lead" },
-  { id: "staff", label: "Organising team" },
-  { id: "participant", label: "Participant" },
-];
 
 const dot: Record<ActivityRole, string> = {
   lead: "bg-[var(--purple)]",
@@ -68,23 +60,19 @@ const yearOf = (iso: string) => iso.slice(0, 4);
 export default function ActivityTimeline() {
   const years = useMemo(() => [...new Set(activities.map((a) => yearOf(a.date)))].sort().reverse(), []);
   const [year, setYear] = useState(years[0]);
-  const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<number | null>(null);
   const track = useRef<HTMLOListElement>(null);
 
   // left to right = oldest to newest, like reading a calendar
   const list = useMemo(
     () => activities
-      .filter((a) => yearOf(a.date) === year && (filter === "all" || a.role === filter))
+      .filter((a) => yearOf(a.date) === year)
       .sort((a, b) => a.date.localeCompare(b.date)),
-    [year, filter],
+    [year],
   );
 
   // start each year at its first item
-  useEffect(() => { track.current?.scrollTo({ left: 0 }); }, [year, filter]);
-
-  const inYear = activities.filter((a) => yearOf(a.date) === year);
-  const count = (f: Filter) => (f === "all" ? inYear.length : inYear.filter((a) => a.role === f).length);
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); }, [year]);
 
   const scrollBy = (dir: number) => {
     const el = track.current;
@@ -107,14 +95,6 @@ export default function ActivityTimeline() {
       </div>
 
       <div className="mb-8 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
-              className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition-colors ${filter === f.id ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]" : "border-[var(--line)] bg-[var(--card)] hover:border-[var(--purple)]"}`}>
-              {f.label}<span className="opacity-60">{count(f.id)}</span>
-            </button>
-          ))}
-        </div>
         <div className="ml-auto flex gap-2">
           <button type="button" onClick={() => scrollBy(-1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--purple)]" aria-label="Scroll timeline back">←</button>
           <button type="button" onClick={() => scrollBy(1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--purple)]" aria-label="Scroll timeline forward">→</button>
@@ -122,7 +102,7 @@ export default function ActivityTimeline() {
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-[var(--line)] p-8 text-center text-[var(--muted)]">No activities with this role in {year}.</p>
+        <p className="rounded-3xl border border-dashed border-[var(--line)] p-8 text-center text-[var(--muted)]">No activities in {year}.</p>
       ) : (
         <ol ref={track} tabIndex={0} aria-label={`Activities in ${year}, oldest to newest`}
           onKeyDown={(e) => {
