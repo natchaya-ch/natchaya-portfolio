@@ -112,18 +112,30 @@ export default function ActivityTimeline() {
                     <span className={`absolute top-1/2 hidden h-0.5 w-8 bg-[var(--foreground)] md:block ${right ? "left-1/2" : "right-1/2"}`} aria-hidden="true" />
                     <span className="absolute left-4 top-1/2 h-0.5 w-4 bg-[var(--foreground)] md:hidden" aria-hidden="true" />
 
-                    <button type="button" onClick={() => setOpen(i)} aria-haspopup="dialog"
-                      className={`group col-start-2 flex items-center gap-4 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-4 text-left shadow-[0_1px_0_var(--line)] transition-all hover:-translate-y-0.5 hover:border-[var(--purple)] hover:shadow-[0_16px_40px_-24px_var(--purple)] focus-visible:border-[var(--purple)] ${right ? "md:col-start-3 md:flex-row-reverse md:text-right" : "md:col-start-1"}`}>
+                    <div className={`group relative col-start-2 flex items-center gap-4 rounded-3xl border border-[var(--line)] bg-[var(--card)] p-4 text-left shadow-[0_1px_0_var(--line)] transition-all hover:-translate-y-0.5 hover:border-[var(--purple)] hover:shadow-[0_16px_40px_-24px_var(--purple)] has-[button:focus-visible]:border-[var(--purple)] ${right ? "md:col-start-3 md:flex-row-reverse md:text-right" : "md:col-start-1"}`}>
                       <Cover a={a} className="size-20 rounded-2xl text-xl sm:size-24 sm:rounded-3xl sm:text-2xl" />
-                      <span className="min-w-0 flex-1">
-                        <span className={`flex flex-wrap items-center gap-2 text-sm text-[var(--muted)] ${right ? "md:justify-end" : ""}`}>
+                      <div className="min-w-0 flex-1">
+                        <p className={`flex flex-wrap items-center gap-2 text-sm text-[var(--muted)] ${right ? "md:justify-end" : ""}`}>
                           <span>{formatRange(a.date, a.end)}</span>
                           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge[a.role]}`}>{roleLabel[a.role]}</span>
-                        </span>
-                        <span className="mt-1 block font-display text-lg font-bold leading-snug">{a.title}</span>
-                        <span className="mt-1 block text-sm font-semibold text-[var(--purple)] group-hover:underline">View details →</span>
-                      </span>
-                    </button>
+                          {a.link && (
+                            // sits above the card's click area, so it opens the news post directly
+                            <a href={a.link} target="_blank" rel="noopener noreferrer"
+                              className="relative z-10 inline-flex items-center gap-1 rounded-full border border-[var(--purple)] px-2 py-0.5 text-xs font-semibold text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white">
+                              News ↗<span className="sr-only"> (opens the news post for {a.title})</span>
+                            </a>
+                          )}
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold leading-snug">
+                          {/* the whole card is clickable through this button's ::after */}
+                          <button type="button" onClick={() => setOpen(i)} aria-haspopup="dialog"
+                            className="text-inherit [text-align:inherit] after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none">
+                            {a.title}
+                          </button>
+                        </h4>
+                        <span className="mt-1 block text-sm font-semibold text-[var(--purple)] group-hover:underline" aria-hidden="true">View details →</span>
+                      </div>
+                    </div>
                   </li>
                 );
               })}

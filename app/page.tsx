@@ -5,10 +5,9 @@ import ProfileCard from "@/components/ProfileCard";
 import ProjectList from "@/components/ProjectList";
 import Reveal from "@/components/Reveal";
 import SiteChrome from "@/components/SiteChrome";
-import { activities, awards, certificates, email, projects, resume } from "@/lib/data";
+import { awards, certificates, email, projects, resume } from "@/lib/data";
 
 export default function HomePage() {
-  const led = activities.filter((a) => a.role === "lead").length;
   return (
     <>
       <SiteChrome />
@@ -19,12 +18,6 @@ export default function HomePage() {
             <p className="text-sm font-semibold text-[var(--purple)]">Portfolio 2026</p>
             <h1 className="mt-4 font-display text-[clamp(44px,6vw,80px)] font-bold leading-[1.02]">Thoughtful design,<br /><span className="text-[var(--muted)]">made for people.</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted)]">I&apos;m Natchaya, a Software Engineering student at the Faculty of Informatics, Burapha University. I design and build digital products, and lead student club projects along the way.</p>
-            <div className="mt-8 flex flex-wrap gap-8">
-              <Stat n={projects.length} label="Selected projects" />
-              <Stat n={activities.length} label="Activities" />
-              <Stat n={led} label="Projects led" />
-              <Stat n={awards.length + certificates.length} label="Awards & certificates" />
-            </div>
           </Reveal>
           <Reveal className="hidden lg:block"><ProfileCard /></Reveal>
         </section>
@@ -144,10 +137,6 @@ function Sub({ id, title, intro, children }: { id: string; title: string; intro:
       {children}
     </section>
   );
-}
-
-function Stat({ n, label }: { n: number; label: string }) {
-  return <div><b className="block font-display text-4xl font-bold leading-none text-[var(--green)]">{n}</b><span className="text-sm text-[var(--muted)]">{label}</span></div>;
 }
 
 function Card({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
